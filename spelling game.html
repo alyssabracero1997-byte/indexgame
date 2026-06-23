@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Roblox Spelling Duel</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #00c3ff, #ffff1c);
+    color: #333;
+}
+
+h1 {
+    color: #fff;
+    text-shadow: 2px 2px #000;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin: auto;
+    width: 350px;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+button {
+    background: #ff4757;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e84118;
+}
+
+input {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+}
+
+#timer {
+    font-size: 24px;
+    font-weight: bold;
+    color: red;
+}
+
+.scoreboard {
+    margin-top: 15px;
+    background: #2ed573;
+    padding: 10px;
+    border-radius: 10px;
+    color: white;
+    font-size: 18px;
+}
+
+.turnA { color: #1e90ff; }
+.turnB { color: #ff6b81; }
+
+img {
+    border-radius: 15px;
+    margin-bottom: 10px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>🎮 Roblox Spelling Duel</h1>
+
+<div class="card">
+
+<h2 id="turn" class="turnA">Group A's Turn</h2>
+
+<img id="image" width="150"><br>
+
+<p id="clue"></p>
+
+<input id="answer" placeholder="Type answer">
+<br><br>
+
+<button onclick="checkAnswer()">Submit</button>
+
+<p id="timer">Time: 10</p>
+
+<div class="scoreboard">
+Group A: <span id="scoreA">0</span> |  
+Group B: <span id="scoreB">0</span>
+</div>
+
+<p id="result"></p>
+
+</div>
+
+<script>
+
+let current = 0;
+let turn = "A";
+let scoreA = 0;
+let scoreB = 0;
+let timeLeft = 10;
+let timer;
+
+let questions = [
+{
+clue:"Sound of bees",
+answer:"buzz",
+img:"https://cdn-icons-png.flaticon.com/512/616/616430.png",
+audio:"https://www.soundjay.com/animal/bees-buzzing-01.mp3"
+},
+{
+clue:"Sound of thunder",
+answer:"boom",
+img:"https://cdn-icons-png.flaticon.com/512/414/414927.png",
+audio:"https://www.soundjay.com/nature/thunder-01.mp3"
+},
+{
+clue:"Sound of snake",
+answer:"hiss",
+img:"https://cdn-icons-png.flaticon.com/512/1998/1998664.png",
+audio:"https://www.soundjay.com/animal/snake-hiss-01.mp3"
+},
+{
+clue:"Sound of rain",
+answer:"pitter-patter",
+img:"https://cdn-icons-png.flaticon.com/512/3076/3076129.png",
+audio:"https://www.soundjay.com/nature/rain-01.mp3"
+},
+{
+clue:"Sound of explosion",
+answer:"bang",
+img:"https://cdn-icons-png.flaticon.com/512/1828/1828843.png",
+audio:"https://www.soundjay.com/mechanical/explosion-01.mp3"
+}
+];
+
+let sound = new Audio();
+
+function startRound(){
+
+    if(current >= questions.length){
+        endGame();
+        return;
+    }
+
+    clue.innerHTML = questions[current].clue;
+    image.src = questions[current].img;
+    answer.value = "";
+    result.innerHTML = "";
+
+    sound.src = questions[current].audio;
+    sound.play();
+
+    timeLeft = 10;
+    timerDisplay();
+
+    timer = setInterval(function(){
+        timeLeft--;
+        timerDisplay();
+
+        if(timeLeft == 0){
+            clearInterval(timer);
+            result.innerHTML = "⏰ Time's up!";
+            nextTurn(false);
+        }
+    },1000);
+}
+
+function timerDisplay(){
+    timer.innerHTML = "Time: " + timeLeft;
+}
+
+function checkAnswer(){
+
+    let ans = answer.value.toLowerCase();
+    clearInterval(timer);
+
+    if(ans === questions[current].answer){
+        result.innerHTML = "✅ Correct!";
+        if(turn === "A"){
+            scoreA++;
+            scoreAEl.innerHTML = scoreA;
+        } else {
+            scoreB++;
+            scoreBEl.innerHTML = scoreB;
+        }
+    } else {
+        result.innerHTML = "❌ Wrong!";
+    }
+
+    nextTurn();
+}
+
+function nextTurn(){
+
+    current++;
+
+    if(turn === "A"){
+        turn = "B";
+        turnText.className = "turnB";
+    } else {
+        turn = "A";
+        turnText.className = "turnA";
+    }
+
+    turnText.innerHTML = "Group " + turn + "'s Turn";
+
+    setTimeout(startRound, 1500);
+}
+
+function endGame(){
+
+    clue.innerHTML = "🎉 Game Over!";
+    image.style.display = "none";
+
+    if(scoreA > scoreB){
+        result.innerHTML = "🏆 Group A Wins!";
+    } else if(scoreB > scoreA){
+        result.innerHTML = "🏆 Group B Wins!";
+    } else {
+        result.innerHTML = "🤝 It's a Tie!";
+    }
+}
+
+// shortcuts
+let turnText = document.getElementById("turn");
+let scoreAEl = document.getElementById("scoreA");
+let scoreBEl = document.getElementById("scoreB");
+
+// start game
+startRound();
+
+</script>
+
+</body>
+</html>
